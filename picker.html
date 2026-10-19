@@ -117,6 +117,63 @@ button{
 .crop-pos-preview img{ width:100%; height:100%; object-fit:cover; display:block; }
 .crop-pos-toolbar{ display:flex; gap:8px; width:100%; }
 .crop-pos-status{ font-family:'Inconsolata', monospace; font-size:0.7rem; color: var(--yellow); min-height:1em; }
+
+/* ---------- marketing / design curation ---------- */
+.dtools{ display:flex; flex-wrap:wrap; align-items:center; gap:12px 18px; margin-top:14px; }
+.dlink{
+  font-family:'Inconsolata', monospace; font-size:0.74rem; letter-spacing:0.06em; text-transform:uppercase;
+  color: var(--yellow); text-decoration:none; border:1px solid var(--yellow); border-radius:999px; padding:8px 16px;
+}
+.dlink:hover{ background: var(--yellow); color: var(--charcoal); }
+.dsec{ margin-top:38px; padding-top:22px; border-top:1px solid var(--line); }
+.dsec-head{ display:grid; grid-template-columns: 1fr 190px; gap:10px 14px; max-width: 900px; }
+.dsec-head .wide{ grid-column: 1 / -1; }
+.dfield{ display:flex; flex-direction:column; gap:4px; min-width:0; }
+.dfield > span{ font-family:'Inconsolata', monospace; font-size:0.64rem; letter-spacing:0.08em; text-transform:uppercase; color: var(--sage); }
+input[type="text"], textarea{
+  width:100%; font-family:'Inconsolata', monospace; font-size:0.8rem; color: var(--ink);
+  background: var(--charcoal); border:1px solid var(--line); border-radius:3px; padding:7px 9px;
+}
+textarea{ font-family: Georgia, serif; font-size:0.86rem; line-height:1.45; min-height:62px; resize:vertical; }
+input[type="text"]:focus, textarea:focus{ outline:none; border-color: var(--yellow); }
+.dsec-bar{ display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-top:12px; }
+.dsec-bar button{ flex:0 0 auto; padding:7px 14px; }
+.dsec-bar .count{ font-family:'Inconsolata', monospace; font-size:0.72rem; color: var(--yellow); margin-left:auto; }
+.dsec.off .dgrid{ opacity:0.4; }
+.dgrid{ display:grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap:16px; margin-top:16px; }
+.dcard{
+  background: var(--bg-panel); border:1px solid var(--line); border-radius:4px; overflow:hidden;
+  display:flex; flex-direction:column; transition: opacity 0.2s ease, border-color 0.2s ease;
+}
+.dcard.off{ opacity:0.42; }
+.dcard.starred{ border-color: var(--yellow); }
+.dthumb{ position:relative; aspect-ratio:1/1; background: var(--charcoal); cursor:zoom-in; padding:0; border:none; border-radius:0; display:block; width:100%; flex:none; }
+.dthumb img{ width:100%; height:100%; object-fit:contain; display:block; }
+.dtag{
+  position:absolute; top:8px; left:8px; padding:2px 8px; border-radius:999px; background: rgba(10,15,25,0.78);
+  font-family:'Inconsolata', monospace; font-size:0.62rem; letter-spacing:0.07em; text-transform:uppercase; color: var(--ink);
+}
+.dplay{
+  position:absolute; top:50%; left:50%; width:44px; height:44px; margin:-22px 0 0 -22px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; padding-left:3px; font-size:0.9rem;
+  border:1.5px solid rgba(247,245,238,0.75); background: rgba(10,15,25,0.55); color: var(--ink); pointer-events:none;
+}
+.dbody{ padding:10px; display:flex; flex-direction:column; gap:8px; }
+.drow{ display:flex; gap:8px; align-items:stretch; }
+.drow select{ flex:1; min-width:0; }
+.dbtn-star{ flex:0 0 42px; padding:0; font-size:1rem; color: var(--sage); background:transparent; border-color: var(--line); }
+.dbtn-star.on{ color: var(--charcoal); background: var(--yellow); border-color: var(--yellow); }
+.dbtn-keep{ flex:1; }
+.dbtn-keep.off{ background:transparent; color: var(--sage); border-color: var(--line); }
+.dnote{ font-family:'Inconsolata', monospace; font-size:0.66rem; line-height:1.35; color: var(--yellow); }
+.dv{ position:fixed; inset:0; z-index:60; background: rgba(8,13,24,0.95); display:none; flex-direction:column; align-items:center; justify-content:center; padding:54px 70px 20px; }
+.dv.open{ display:flex; }
+.dv-stage{ flex:1; min-height:0; width:100%; display:flex; align-items:center; justify-content:center; }
+.dv-stage img, .dv-stage video{ max-width:100%; max-height:100%; object-fit:contain; border-radius:2px; background:#000; }
+.dv-cap{ margin-top:12px; font-family:'Inconsolata', monospace; font-size:0.74rem; letter-spacing:0.06em; text-transform:uppercase; color: var(--ink); }
+.dv-btn{ position:absolute; width:44px; height:44px; padding:0; border-radius:50%; font-size:1.6rem; line-height:1; color: var(--ink); background: rgba(247,245,238,0.08); border:1px solid rgba(247,245,238,0.25); cursor:pointer; flex:none; }
+.dv-btn:hover{ border-color: var(--yellow); color: var(--yellow); }
+.dv-close{ top:12px; right:12px; } .dv-prev{ left:12px; top:50%; margin-top:-22px; } .dv-next{ right:12px; top:50%; margin-top:-22px; }
 </style>
 </head>
 <body>
@@ -128,6 +185,7 @@ button{
 <div class="jumpnav">
   <a href="#inboxSection">Inbox &darr;</a>
   <a href="#assignedSection">Already in the gallery &darr;</a>
+  <a href="#designSection">Marketing / design &darr;</a>
 </div>
 
 <div class="section" id="inboxSection">
@@ -141,6 +199,17 @@ button{
   <span class="sub">Change the gallery or gear and click Move to re-sort a photo, or click its thumbnail to rotate/crop/flip it.</span>
   <div id="emptyAssigned">Nothing assigned yet.</div>
   <div class="grid" id="assignedGrid"></div>
+</div>
+
+<div class="section" id="designSection">
+  <div class="section-head"><h2>Marketing / design</h2><span class="sub" id="designCount">Loading…</span></div>
+  <span class="sub">Decide what goes on the Marketing / Design page. <b>Keep</b> shows a piece, &#9733; puts it in the
+    "Selected work" strip at the very top, and click a thumbnail to look through it. Every change updates the page right away.</span>
+  <div class="dtools">
+    <a class="dlink" href="/projects.html" target="_blank" rel="noopener">Open the page &nearr;</a>
+    <span class="sub" id="designStatus"></span>
+  </div>
+  <div id="designBody"></div>
 </div>
 
 <div class="editor-overlay" id="editorOverlay">
@@ -162,6 +231,14 @@ button{
     </div>
     <div class="editor-status" id="editorStatus"></div>
   </div>
+</div>
+
+<div class="dv" id="dvOverlay">
+  <button class="dv-btn dv-close" id="dvClose" type="button" aria-label="Close">&times;</button>
+  <button class="dv-btn dv-prev" id="dvPrev" type="button" aria-label="Previous">&#8249;</button>
+  <button class="dv-btn dv-next" id="dvNext" type="button" aria-label="Next">&#8250;</button>
+  <div class="dv-stage" id="dvStage"></div>
+  <div class="dv-cap" id="dvCap"></div>
 </div>
 
 <div class="crop-pos-overlay" id="cropPosOverlay">
@@ -596,7 +673,263 @@ cropPosImageWrap.addEventListener('click', e => {
 });
 document.getElementById('cropPosReset').onclick = () => saveCropPosition(null, null, true);
 
+/* ---------- marketing / design curation ---------- */
+const designBody = document.getElementById('designBody');
+const designCount = document.getElementById('designCount');
+const designStatus = document.getElementById('designStatus');
+let design = null;        // the manifest: { sections, items }
+let designKinds = {};
+
+async function loadDesign() {
+  const data = await fetch('/api/design').then(r => r.json());
+  design = data.manifest;
+  designKinds = data.kinds;
+  renderDesign();
+}
+
+let designStatusTimer;
+function flashDesign(text) {
+  designStatus.textContent = text;
+  clearTimeout(designStatusTimer);
+  designStatusTimer = setTimeout(() => { designStatus.textContent = ''; }, 1800);
+}
+
+async function postDesign(url, body) {
+  flashDesign('Saving…');
+  try {
+    const res = await fetch(url, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!res.ok || data.error) { flashDesign(data.error || 'Something went wrong'); return null; }
+    flashDesign('Saved — the page is updated');
+    return data;
+  } catch (e) {
+    flashDesign('Network error');
+    return null;
+  }
+}
+
+function updateDesignCounts() {
+  const kept = design.items.filter(i => i.keep);
+  designCount.textContent = kept.length + ' of ' + design.items.length + ' pieces on the page · '
+    + kept.filter(i => i.star).length + ' starred';
+  design.sections.forEach(s => {
+    const el = document.getElementById('dcount-' + s.id);
+    if (!el) return;
+    const mine = design.items.filter(i => i.section === s.id);
+    el.textContent = mine.filter(i => i.keep).length + ' of ' + mine.length + ' shown';
+  });
+}
+
+function dField(label, control, wide) {
+  const wrap = document.createElement('label');
+  wrap.className = 'dfield' + (wide ? ' wide' : '');
+  const span = document.createElement('span');
+  span.textContent = label;
+  wrap.appendChild(span);
+  wrap.appendChild(control);
+  return wrap;
+}
+
+function dText(value, placeholder, onSave) {
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.value = value || '';
+  input.placeholder = placeholder;
+  input.addEventListener('change', () => onSave(input.value));
+  return input;
+}
+
+function dButton(text, className, onClick) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = className;
+  b.textContent = text;
+  b.onclick = onClick;
+  return b;
+}
+
+async function saveSection(section, fields) {
+  const res = await postDesign('/api/design/section', { id: section.id, fields });
+  if (res) Object.assign(section, res.section);
+  return res;
+}
+
+function renderDesign() {
+  designBody.innerHTML = '';
+  design.sections.forEach(section => {
+    const items = design.items.filter(i => i.section === section.id);
+    if (!items.length) return;
+
+    const sec = document.createElement('div');
+    sec.className = 'dsec' + (section.show === false ? ' off' : '');
+
+    const head = document.createElement('div');
+    head.className = 'dsec-head';
+    head.appendChild(dField('Project', dText(section.title, '', v => saveSection(section, { title: v }))));
+    head.appendChild(dField('Dates', dText(section.date, 'e.g. Sept 2025 – May 2026', v => saveSection(section, { date: v }))));
+    head.appendChild(dField('Your role', dText(section.role, 'e.g. Social media & content designer', v => saveSection(section, { role: v })), true));
+    const summary = document.createElement('textarea');
+    summary.value = section.summary || '';
+    summary.addEventListener('change', () => saveSection(section, { summary: summary.value }));
+    head.appendChild(dField('Short summary — what you made and what it was for', summary, true));
+    sec.appendChild(head);
+
+    const bar = document.createElement('div');
+    bar.className = 'dsec-bar';
+    const showBtn = dButton('', 'discard', async () => {
+      const next = section.show === false;
+      const res = await saveSection(section, { show: next });
+      if (res) { sec.classList.toggle('off', section.show === false); paintShow(); }
+    });
+    const paintShow = () => { showBtn.textContent = section.show === false ? 'Project hidden' : 'Project shown'; };
+    paintShow();
+    bar.appendChild(showBtn);
+    bar.appendChild(dButton('Keep all', 'discard', () => bulkKeep(section, true)));
+    bar.appendChild(dButton('Hide all', 'discard', () => bulkKeep(section, false)));
+    const count = document.createElement('span');
+    count.className = 'count';
+    count.id = 'dcount-' + section.id;
+    bar.appendChild(count);
+    sec.appendChild(bar);
+
+    const grid = document.createElement('div');
+    grid.className = 'dgrid';
+    items.forEach(item => grid.appendChild(designCard(item)));
+    sec.appendChild(grid);
+    designBody.appendChild(sec);
+  });
+  updateDesignCounts();
+}
+
+async function bulkKeep(section, keep) {
+  const res = await postDesign('/api/design/bulk', { id: section.id, keep });
+  if (!res) return;
+  design.items.filter(i => i.section === section.id).forEach(i => { i.keep = keep; });
+  renderDesign();
+}
+
+function designCard(item) {
+  const card = document.createElement('div');
+
+  const thumb = document.createElement('button');
+  thumb.type = 'button';
+  thumb.className = 'dthumb';
+  thumb.setAttribute('aria-label', 'Look through ' + item.title);
+  const img = document.createElement('img');
+  img.loading = 'lazy';
+  img.alt = item.title;
+  img.src = '/' + item.thumb;
+  thumb.appendChild(img);
+  const tag = document.createElement('span');
+  tag.className = 'dtag';
+  const pages = (item.pages || []).length;
+  tag.textContent = (designKinds[item.kind] || item.kind) + (pages > 1 ? ' · ' + pages : '');
+  thumb.appendChild(tag);
+  if (item.video) {
+    const play = document.createElement('span');
+    play.className = 'dplay';
+    play.innerHTML = '&#9654;';
+    thumb.appendChild(play);
+  }
+  thumb.onclick = () => openDv(item);
+  card.appendChild(thumb);
+
+  const body = document.createElement('div');
+  body.className = 'dbody';
+  body.appendChild(dText(item.title, '', async v => {
+    const res = await postDesign('/api/design/item', { id: item.id, fields: { title: v } });
+    if (res) item.title = res.item.title;
+  }));
+  if (item.note) {
+    const note = document.createElement('div');
+    note.className = 'dnote';
+    note.textContent = item.note;
+    body.appendChild(note);
+  }
+
+  const kindSel = makeSelect(Object.keys(designKinds), k => designKinds[k], item.kind);
+  kindSel.onchange = async () => {
+    const res = await postDesign('/api/design/item', { id: item.id, fields: { kind: kindSel.value } });
+    if (res) { item.kind = res.item.kind; tag.textContent = designKinds[item.kind] + (pages > 1 ? ' · ' + pages : ''); }
+  };
+  body.appendChild(kindSel);
+
+  const row = document.createElement('div');
+  row.className = 'drow';
+  const keepBtn = dButton('', 'assign dbtn-keep', null);
+  const starBtn = dButton('★', 'discard dbtn-star', null);
+  starBtn.title = 'Feature in “Selected work” at the top of the page';
+  const paint = () => {
+    card.className = 'dcard' + (item.keep ? '' : ' off') + (item.star ? ' starred' : '');
+    keepBtn.textContent = item.keep ? 'Keep ✓' : 'Hidden';
+    keepBtn.className = 'assign dbtn-keep' + (item.keep ? '' : ' off');
+    starBtn.className = 'discard dbtn-star' + (item.star ? ' on' : '');
+  };
+  const toggle = async (field) => {
+    item[field] = !item[field];
+    paint(); updateDesignCounts();
+    const res = await postDesign('/api/design/item', { id: item.id, fields: { [field]: item[field] } });
+    if (!res) { item[field] = !item[field]; paint(); updateDesignCounts(); }
+  };
+  keepBtn.onclick = () => toggle('keep');
+  starBtn.onclick = () => toggle('star');
+  row.appendChild(keepBtn);
+  row.appendChild(starBtn);
+  body.appendChild(row);
+  card.appendChild(body);
+  paint();
+  return card;
+}
+
+/* quick look at a piece: page through slides, or play the reel */
+const dvOverlay = document.getElementById('dvOverlay');
+const dvStage = document.getElementById('dvStage');
+const dvCap = document.getElementById('dvCap');
+const dvPrev = document.getElementById('dvPrev');
+const dvNext = document.getElementById('dvNext');
+let dvItem = null, dvIndex = 0;
+
+function paintDv() {
+  dvStage.innerHTML = '';
+  if (dvItem.video) {
+    const v = document.createElement('video');
+    v.src = '/' + dvItem.video;
+    v.poster = '/' + dvItem.poster;
+    v.controls = true; v.playsInline = true; v.autoplay = true;
+    dvStage.appendChild(v);
+    dvPrev.style.display = dvNext.style.display = 'none';
+    dvCap.textContent = dvItem.title;
+  } else {
+    const im = document.createElement('img');
+    im.src = '/' + dvItem.pages[dvIndex];
+    dvStage.appendChild(im);
+    const multi = dvItem.pages.length > 1;
+    dvPrev.style.display = dvNext.style.display = multi ? '' : 'none';
+    dvCap.textContent = dvItem.title + (multi ? '  ·  ' + (dvIndex + 1) + ' / ' + dvItem.pages.length : '');
+  }
+}
+function openDv(item) { dvItem = item; dvIndex = 0; paintDv(); dvOverlay.classList.add('open'); }
+function closeDv() { dvOverlay.classList.remove('open'); dvStage.innerHTML = ''; dvItem = null; }
+function stepDv(d) {
+  if (!dvItem || !dvItem.pages || dvItem.pages.length < 2) return;
+  dvIndex = (dvIndex + d + dvItem.pages.length) % dvItem.pages.length;
+  paintDv();
+}
+document.getElementById('dvClose').onclick = closeDv;
+dvPrev.onclick = e => { e.stopPropagation(); stepDv(-1); };
+dvNext.onclick = e => { e.stopPropagation(); stepDv(1); };
+dvOverlay.addEventListener('click', e => { if (e.target === dvOverlay || e.target === dvStage) closeDv(); });
+document.addEventListener('keydown', e => {
+  if (!dvOverlay.classList.contains('open')) return;
+  if (e.key === 'Escape') closeDv();
+  else if (e.key === 'ArrowLeft') stepDv(-1);
+  else if (e.key === 'ArrowRight') stepDv(1);
+});
+
 loadAll();
+loadDesign();
 </script>
 </body>
 </html>

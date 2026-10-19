@@ -24,38 +24,46 @@
 
   <div class="about-wrap">
     <div class="about-portrait" id="aboutPortrait">
-      <img src="assets/maria-portrait.png" alt="Maria Rozanova taking a photo in a mirrored room"
-           onerror="document.getElementById('aboutPortrait').classList.add('img-missing'); this.remove();">
-      <div class="placeholder">Drop the background-removed<br>photo in as<br><strong>assets/maria-portrait.png</strong></div>
+      <div class="portrait-stage">
+        <img class="p-base" src="assets/portrait-base.png" alt="Maria Rozanova taking a photo in a mirrored room"
+             onerror="document.getElementById('aboutPortrait').classList.add('img-missing'); this.remove();">
+        <img class="p-flowers" src="assets/portrait-flowers.png" alt="">
+        <img class="p-sun" src="assets/portrait-sun.png" alt="">
+        <span class="vf" aria-hidden="true">
+          <i class="vf-c vf-tl"></i><i class="vf-c vf-tr"></i><i class="vf-c vf-bl"></i><i class="vf-c vf-br"></i>
+          <i class="vf-af"></i>
+        </span>
+      </div>
+      <div class="placeholder">Drop the background-removed<br>photo in as<br><strong>assets/portrait-base.png</strong></div>
     </div>
 
     <div class="about-text">
-      <p class="intro-greeting">Hi! I'm Maria</p>
+      <p class="intro-greeting">Hi, I’m Maria!</p>
 
       <p>
-        Since I was 14, I've found joy in taking pictures of everything. It puts
-        me into a flow state by helping me to slow down, observe details, and
-        appreciate the little things.
+        I'm from Ukraine and am currently an International student at the
+        University of Southern California (Los Angeles) pursuing Business
+        Administration.
       </p>
 
       <p>
-        Growing past my iPad kid phase, I realized I could direct my eyes into
-        different lenses and convert my screen time to something more
-        productive: shaping how I see the world. I started with iPhone
-        photography during my travels, becoming obsessed with capturing and
-        reflecting on different ways of life, spotting cool patterns in
-        architecture, and learning to be fully present with myself and
-        surroundings.
+        I started taking photos at 14, and since then, it's been a creative and
+        meditative outlet through which I appreciate the little details:
+        patterns in architecture, the intricacies of nature, and in general,
+        beauty in the ordinary. What started with iPhone shots while traveling
+        has grown into a practice across six cameras, both digital and film,
+        and mainly my Leica D-Lux 7.
       </p>
 
       <p>
-        I also tend to romanticize every little thing. I love to capture beauty
-        in the details — in the chaos and in the mundane. I love nature and
-        picturing nature, and am hoping to be promoted from the "photographer
-        friend" to the "digi friend" as I build my ability to capture
-        individuals. I currently own 6 cameras of different types, mainly
-        shooting with my Leica D-Lux 7. I hope to do freelance photography on
-        the side in the future. :)
+        I’m hoping to build my portrait skills and potentially do freelance work
+        in the future.
+      </p>
+
+      <p>
+        I’m drawn to marketing, creative strategy, and branding, where visual
+        identity shapes how people see a story. I bring a photographer’s eye for
+        detail, a global perspective, and an open mind to every project.
       </p>
 
       <span class="label">Contact</span>
@@ -73,5 +81,6 @@
   </div>
 </footer>
 
+<script src="about.js"></script>
 </body>
 </html>

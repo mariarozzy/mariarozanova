@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """
 Rebuilds every photo grid on the site: the curated carousel and the
-shuffled combined grid on index.html ("Gallery"), plus the per-project
-galleries on projects.html — from whatever image files are sitting in
-photos/<gallery>/<gear>/ and projects/<project>/. Nature/Urban/People
-are just organizational folders (and photo-picker categories) now —
-there's no separate page per gallery on the site itself.
+shuffled combined grid on index.html ("Gallery") — from whatever image
+files are sitting in photos/<gallery>/<gear>/. Nature/Urban/People are
+just organizational folders (and photo-picker categories) now — there's
+no separate page per gallery on the site itself.
+
+The Marketing / Design page (projects.html) is built separately by
+design_projects.py from projects/manifest.json; this script just refreshes
+it at the end so one command updates the whole site.
 
 Before building, it also strips GPS location data out of any photo that
 still has it — this repo is public, so nothing here should leak where a
@@ -15,7 +18,7 @@ Usage:
     python3 build_galleries.py
 
 Just drop photos into the matching folder (photos/nature/leica, etc., or
-photos/featured/leica for the carousel, or projects/spanish-chamber/, etc.)
+photos/featured/leica for the carousel)
 and rerun this. It only touches the blocks between GALLERY:START/END and
 CAROUSEL:START/END comments — nothing else on the page is changed. The
 combined "Gallery" grid on index.html shuffles client-side (script.js) on
@@ -39,7 +42,6 @@ ROOT = Path(__file__).parent
 GALLERIES = ["nature", "urban", "people"]
 FEATURED = "featured"
 GEAR_LABELS = {"leica": "Leica D-Lux 7", "iphone": "iPhone", "film": "Film"}
-PROJECTS = ["spanish-chamber", "ama", "arch-sc", "design-theory"]
 IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".heic"}
 GPS_IFD_TAG = 0x8825
 CROP_POSITIONS_FILE = ROOT / "photos" / "crop-positions.json"
@@ -127,13 +129,6 @@ def find_photos(gallery):
     return photos
 
 
-def find_project_images(project):
-    folder = ROOT / "projects" / project
-    if not folder.exists():
-        return []
-    return [f for f in sorted(folder.iterdir()) if f.suffix.lower() in IMAGE_EXTS]
-
-
 def render_home_grid(all_photos):
     if not all_photos:
         return (
@@ -169,26 +164,6 @@ def render_carousel(photos):
         cls = "carousel-slide current" if i == 0 else "carousel-slide"
         slides.append(f'  <div class="{cls}"><img src="{rel}" alt=""></div>')
     return '\n'.join(slides)
-
-
-def render_project_grid(project, images):
-    if not images:
-        return (
-            '  <div class="gallery-grid">\n'
-            '    <p style="color:var(--sage); font-family:var(--font-mono); '
-            f'font-size:0.85rem;">No designs yet — drop files into projects/{project}/ '
-            'and rerun build_galleries.py.</p>\n'
-            '  </div>'
-        )
-    tiles = []
-    for path in images:
-        rel = path.relative_to(ROOT).as_posix()
-        tiles.append(
-            f'    <div class="tile">\n'
-            f'      <img class="tile-img" src="{rel}" alt="">\n'
-            f'    </div>'
-        )
-    return '  <div class="gallery-grid">\n' + '\n'.join(tiles) + '\n  </div>'
 
 
 def update_page(page_name, grid_html_fn, marker="GALLERY", key=None):
@@ -245,12 +220,13 @@ if __name__ == "__main__":
     update_page("index.html", lambda p=featured: render_carousel(p), marker="CAROUSEL")
     print(f"  index.html [carousel] — {len(featured)} featured photo(s)")
 
-    for project in PROJECTS:
-        images = find_project_images(project)
-        for path in images:
-            optimize(path)
-        update_page("projects.html", lambda i=images, p=project: render_project_grid(p, i), key=project)
-        print(f"  projects.html [{project}] — {len(images)} design(s)")
+    # Marketing / Design page: only needs the manifest, never the originals.
+    try:
+        import design_projects
+        design_projects.render_page()
+        print("  projects.html — refreshed from projects/manifest.json")
+    except Exception as exc:
+        print(f"  ! Couldn't refresh projects.html: {exc}")
 
     if counts["resized"]:
         print(f"  Resized {counts['resized']} file(s) for the web")

@@ -4,3 +4,14 @@ _concepts/
 photos_inbox/*
 !photos_inbox/.gitkeep
 __pycache__/
+
+# Raw design originals (PDFs, videos, zips) stay on this computer only.
+# Only the small web-ready versions in projects/web/ and the manifest that
+# describes them get published — see design_projects.py.
+projects/*
+!projects/.gitkeep
+!projects/manifest.json
+!projects/web/
+
+# Unrelated coursework that happens to live in this folder — never publish.
+USCStudyGuides/

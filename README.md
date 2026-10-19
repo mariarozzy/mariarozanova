@@ -15,12 +15,14 @@ A minimal, no-build photography portfolio: plain HTML/CSS/JS, hosted on GitHub P
 
 Other pages:
 - `about.html` — bio, philosophy, contact, portrait
-- `projects.html` — marketing/graphic design case studies, **intentionally not linked from the nav**
+- `projects.html` — the Marketing / Design page (**currently hidden**: no nav link on any page. To show it again, add `<a href="projects.html"><span class="nav-full">Marketing / Design</span><span class="nav-short">Design</span></a>` between Gallery and About Me in the nav of `index.html`, `about.html` and `projects.html`). Generated from `projects/manifest.json`; don't hand-edit the block between `DESIGN:START` and `DESIGN:END`
+- `design.js` — the click-to-view popup for the design pieces (slides, reels)
+- `design_projects.py` — turns your original design files into web-sized ones and builds `projects.html`
 - `style.css` — the whole design system (colors, type, layout) in one file
 - `script.js` — filter chips, the "All" shuffle, the carousel auto-advance, the click-to-expand lightbox
 - `photos/<gallery>/<leica|iphone|film>/` — where your actual photos live (`nature`, `urban`, `people`, plus `featured` for the carousel)
-- `projects/<project-slug>/` — design files for each project on `projects.html`
-- `build_galleries.py` — regenerates every section above from whatever's in `photos/` and `projects/`
+- `projects/manifest.json` + `projects/web/` — the small web-ready versions of each design piece (these are what get published)
+- `build_galleries.py` — regenerates the photo sections from `photos/`, and refreshes `projects.html` from the manifest
 
 ## Adding photos (no HTML editing needed)
 
@@ -56,26 +58,31 @@ To remove a photo, delete the file from its `photos/` subfolder and rerun the sc
 
 If you'd rather not touch the terminal at all, just tell Claude "I added photos to [folder]" and it'll run the script and push for you.
 
-## Adding project designs (projects.html)
+## Marketing / Design page (projects.html)
 
-Same idea as photos, one folder per project:
+Pieces are grouped by the organization they were made for (strongest first, coursework last), with a "Selected work" strip of starred pieces at the top. Each piece shows a small format label (Reel, Carousel, Poster, ...). Clicking one opens a viewer: PDFs/carousels page through slide by slide, reels play.
 
-- `projects/spanish-chamber/`
-- `projects/ama/`
-- `projects/arch-sc/`
-- `projects/design-theory/`
+**Adding work:**
+1. Put your originals (a folder or the unzipped Drive export) into `projects/_source/<some-folder>/`. Originals stay on your computer — `.gitignore` keeps everything in `projects/` out of GitHub except `manifest.json` and `projects/web/`.
+2. Run:
+   ```
+   python3 -I design_projects.py process --src projects/_source/<some-folder>
+   ```
+   PDFs are turned into page images, images are resized, videos are compressed (this also strips location data). Your original files are only read, never changed.
 
-Drop design files into the matching folder and run `python3 build_galleries.py` — it fills in that project's gallery on `projects.html` without touching the title, date, or description text. Edit those directly in `projects.html` (each is a plain `<h2>`, `<span class="project-date">`, and `<p class="project-desc">`).
+**Choosing what stays on the site:** run `python3 picker_server.py`, open `http://localhost:8766/picker.html` and scroll to **Marketing / design**. Per piece: Keep/Hidden, ★ (shows it in Selected work), rename, change the format label. Per section: title, dates, role, one-line summary, show/hide. Every change updates `projects.html` right away; preview the whole page at `http://localhost:8766/projects.html`.
 
-To add a whole new project: copy one `<section class="project">...</section>` block in `projects.html`, give its gallery markers a new unique key (e.g. `GALLERY:START:my-new-project` / `GALLERY:END:my-new-project`), add the matching slug to the `PROJECTS` list at the top of `build_galleries.py`, and create `projects/my-new-project/`.
+Role and dates are left blank on purpose — fill them in from the picker (hiring managers like seeing them).
+
+Then commit and push as usual.
 
 ## Editing anything else
 
 Simplest: tell Claude what to change in this chat. It edits the files and pushes.
 
-## Keeping "Projects" unlisted
+## Keeping the site unlisted
 
-`projects.html` exists and works, but nothing on the site links to it and it's marked `noindex` — visit it directly at `/projects.html`, or share that link directly. To make it public, add `<a href="projects.html">Projects</a>` to the nav (`.site-nav-links`) in each page.
+All pages are marked `noindex`, so search engines are asked not to list them; only people with the link will find the site.
 
 ## Editing the palette or type
 

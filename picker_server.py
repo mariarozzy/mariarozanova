@@ -17,6 +17,12 @@ Workflow:
     5. Discarded photos move into photos_inbox/_discarded/ — nothing is deleted,
        so it's safe to change your mind later
     6. Run `python3 build_galleries.py` afterward to rebuild the site pages
+
+The same page also curates the Marketing / Design portfolio: every piece from
+projects/manifest.json is shown with a Keep toggle, a star (for the "Selected
+work" strip), a rename box, and per-section role/date/summary fields. Each
+change rebuilds projects.html immediately, and the whole site is previewable
+at http://localhost:8766/projects.html while this is running.
 """
 
 import json
@@ -27,12 +33,17 @@ from urllib.parse import unquote, urlparse
 
 from PIL import Image
 
+import design_projects
 from build_galleries import GEAR_LABELS, IMAGE_EXTS, GALLERIES, strip_gps
 
 ROOT = Path(__file__).parent
 INBOX = ROOT / "photos_inbox"
 DISCARDED = INBOX / "_discarded"
 CROP_POSITIONS_FILE = ROOT / "photos" / "crop-positions.json"
+# Folders served read-only as-is (URL prefix -> folder), plus the few site
+# pages needed to preview the whole site from this one server.
+STATIC_DIRS = {"/photos/": "photos", "/projects/web/": "projects/web", "/assets/": "assets"}
+SITE_PAGES = {"/index.html", "/about.html", "/projects.html", "/style.css", "/script.js", "/design.js", "/about.js"}
 PORT = 8766
 
 
@@ -161,14 +172,22 @@ class Handler(BaseHTTPRequestHandler):
                 "gear": list(GEAR_LABELS.keys()),
                 "gearLabels": GEAR_LABELS,
             })
+        elif path == "/api/design":
+            self._json({"manifest": design_projects.load_manifest(), "kinds": design_projects.KINDS})
         elif path.startswith("/inbox/"):
             self._file(INBOX / path[len("/inbox/"):])
-        elif path.startswith("/photos/"):
+        elif any(path.startswith(prefix) for prefix in STATIC_DIRS):
+            prefix = next(p for p in STATIC_DIRS if path.startswith(p))
+            base = (ROOT / STATIC_DIRS[prefix]).resolve()
             target = (ROOT / path.lstrip("/")).resolve()
-            if (ROOT / "photos").resolve() not in target.parents:
+            if base not in target.parents:
                 self.send_error(404)
                 return
             self._file(target)
+        elif path in SITE_PAGES:
+            # a working local copy of the site, so changes can be previewed
+            # without starting a second server
+            self._file(ROOT / path.lstrip("/"))
         else:
             self.send_error(404)
 
@@ -189,6 +208,15 @@ class Handler(BaseHTTPRequestHandler):
             self._handle_unassign(payload)
         elif parsed.path == "/api/set-crop":
             self._handle_set_crop(payload)
+        elif parsed.path == "/api/design/item":
+            item = design_projects.update_item(payload.get("id", ""), payload.get("fields", {}))
+            self._json({"ok": True, "item": item} if item else {"error": "unknown piece"}, 200 if item else 404)
+        elif parsed.path == "/api/design/section":
+            section = design_projects.update_section(payload.get("id", ""), payload.get("fields", {}))
+            self._json({"ok": True, "section": section} if section else {"error": "unknown section"}, 200 if section else 404)
+        elif parsed.path == "/api/design/bulk":
+            count = design_projects.set_section_keep(payload.get("id", ""), bool(payload.get("keep")))
+            self._json({"ok": True, "count": count} if count is not None else {"error": "unknown section"}, 200 if count is not None else 404)
         elif parsed.path in ("/api/assign", "/api/discard"):
             self._handle_inbox_action(parsed.path, payload)
         else:
