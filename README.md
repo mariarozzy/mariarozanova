@@ -58,6 +58,16 @@ To remove a photo, delete the file from its `photos/` subfolder and rerun the sc
 
 If you'd rather not touch the terminal at all, just tell Claude "I added photos to [folder]" and it'll run the script and push for you.
 
+## Graphic Design page (graphic.html)
+
+Shown in the nav as "Graphic Design". One grid: each tile shows the first page; clicking opens a pop-up with arrows to go through the rest.
+
+Add a piece (image or PDF; the original is only read):
+```
+python3 -I design_projects.py add "path/to/file.pdf" --title "My Piece" --kind carousel
+```
+Add `--skip 6 7` to leave out PDF pages. Kinds: `reel`, `carousel`, `poster`, `print`, `deck`. To hide or rename one, use the **Marketing / design** part of the photo picker (the "Graphic Design" section there). When publishing, include `graphic.html` and `projects/web/graphic/`.
+
 ## Marketing / Design page (projects.html)
 
 Pieces are grouped by the organization they were made for (strongest first, coursework last), with a "Selected work" strip of starred pieces at the top. Each piece shows a small format label (Reel, Carousel, Poster, ...). Clicking one opens a viewer: PDFs/carousels page through slide by slide, reels play.

@@ -227,6 +227,13 @@ SECTION_FIELDS = {"title", "role", "date", "summary", "show"}
 # Manifest I/O
 # ---------------------------------------------------------------------------
 
+GRAPHIC = {
+    "id": "graphic", "title": "Graphic Design", "role": "", "date": "", "summary": "",
+    "page": "graphic.html",
+}
+PAGE_NAMES = ("projects.html", "graphic.html")
+
+
 def default_manifest():
     return {
         "version": 1,
@@ -354,25 +361,28 @@ def _tile(item):
     )
 
 
-def render_block(data):
+def render_block(data, page="projects.html"):
     kept = [i for i in data["items"] if i.get("keep", True)]
-    sections = [s for s in data["sections"] if s.get("show", True)]
+    sections = [s for s in data["sections"]
+                if s.get("show", True) and s.get("page", "projects.html") == page]
+    solo = page == "graphic.html"   # one section: the page heading is enough
     by_section = {s["id"]: [i for i in kept if i["section"] == s["id"]] for s in sections}
     sections = [s for s in sections if by_section[s["id"]]]
-    selected = [i for i in kept if i.get("star")
+    selected = [i for i in kept if i.get("star") and not solo
                 and any(s["id"] == i["section"] for s in sections)]
 
     out = []
 
-    # jump chips
-    out.append('  <div class="design-controls">')
-    out.append('    <nav class="design-jump" aria-label="Jump to a project">')
-    if selected:
-        out.append('      <a href="#selected">Selected work</a>')
-    for s in sections:
-        out.append(f'      <a href="#{_e(s["id"])}">{_e(s["title"])}</a>')
-    out.append('    </nav>')
-    out.append('  </div>')
+    if not solo:
+        # jump chips
+        out.append('  <div class="design-controls">')
+        out.append('    <nav class="design-jump" aria-label="Jump to a project">')
+        if selected:
+            out.append('      <a href="#selected">Selected work</a>')
+        for s in sections:
+            out.append(f'      <a href="#{_e(s["id"])}">{_e(s["title"])}</a>')
+        out.append('    </nav>')
+        out.append('  </div>')
 
     if selected:
         out.append('  <section class="design-section design-selected" id="selected">')
@@ -383,12 +393,14 @@ def render_block(data):
         out.append('  </section>')
 
     for s in sections:
-        out.append(f'  <section class="design-section" id="{_e(s["id"])}">')
-        out.append('    <header class="design-section-head">')
-        out.append(f'      <h2>{_e(s["title"])}</h2>')
-        if s.get("date"):
-            out.append(f'      <span class="project-date">{_e(s["date"])}</span>')
-        out.append('    </header>')
+        cls = "design-section design-section--solo" if solo else "design-section"
+        out.append(f'  <section class="{cls}" id="{_e(s["id"])}">')
+        if not solo:
+            out.append('    <header class="design-section-head">')
+            out.append(f'      <h2>{_e(s["title"])}</h2>')
+            if s.get("date"):
+                out.append(f'      <span class="project-date">{_e(s["date"])}</span>')
+            out.append('    </header>')
         if s.get("role"):
             out.append(f'    <p class="design-role">{_e(s["role"])}</p>')
         if s.get("summary"):
@@ -410,6 +422,7 @@ def render_block(data):
             "poster": i.get("poster"),
         }
         for i in kept
+        if any(s["id"] == i["section"] for s in sections)
     }
     payload = json.dumps(viewer, ensure_ascii=False).replace("</", "<\\/")
     out.append(f'  <script type="application/json" id="designData">{payload}</script>')
@@ -418,15 +431,20 @@ def render_block(data):
 
 def render_page(data=None):
     data = data or load_manifest()
-    text = PAGE.read_text()
     pattern = re.compile(r"(<!-- DESIGN:START[^>]*-->\n).*?(\n[ \t]*<!-- DESIGN:END -->)", re.DOTALL)
-    new_text, count = pattern.subn(lambda m: m.group(1) + render_block(data) + m.group(2), text)
-    if count == 0:
-        print("  ! Couldn't find DESIGN:START/END markers in projects.html — skipped")
-        return False
-    if new_text != text:
-        PAGE.write_text(new_text)
-    return True
+    ok = True
+    for name in PAGE_NAMES:
+        page = ROOT / name
+        if not page.exists():
+            continue
+        text = page.read_text()
+        new_text, count = pattern.subn(lambda m: m.group(1) + render_block(data, name) + m.group(2), text)
+        if count == 0:
+            print(f"  ! Couldn't find DESIGN:START/END markers in {name} — skipped")
+            ok = False
+        elif new_text != text:
+            page.write_text(new_text)
+    return ok
 
 
 # ---------------------------------------------------------------------------
@@ -517,13 +535,15 @@ def process_image(src, out_dir):
             "w": size[0], "h": size[1]}
 
 
-def process_pdf(src, out_dir):
+def process_pdf(src, out_dir, skip=()):
     import pymupdf
     Image = _pil()
     pages = []
     doc = pymupdf.open(src)
     try:
         for n, page in enumerate(doc, start=1):
+            if n in skip:
+                continue
             rect = page.rect
             zoom = PDF_LONG_EDGE / max(rect.width, rect.height)
             pix = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), alpha=False)
@@ -531,7 +551,7 @@ def process_pdf(src, out_dir):
             dest.parent.mkdir(parents=True, exist_ok=True)
             dest.write_bytes(pix.tobytes("jpeg", jpg_quality=JPEG_QUALITY))
             pages.append(_rel(dest))
-            if n == 1:
+            if len(pages) == 1:
                 size = (pix.width, pix.height)
                 with Image.open(dest) as first:
                     _save_jpeg(first, out_dir / "thumb.jpg", THUMB_LONG_EDGE, quality=78)
@@ -580,6 +600,8 @@ def refine_kind(item):
 
 def sort_key(data, item):
     section_order = [s["id"] for s in data["sections"]]
+    if item["section"] == GRAPHIC["id"]:     # keep the order they were added in
+        return (section_order.index(item["section"]), item.get("order", 0), "")
     return (
         section_order.index(item["section"]) if item["section"] in section_order else 999,
         KNOWN_ORDER.get(Path(item.get("src", "")).name.lower(), 999),
@@ -606,7 +628,8 @@ def prune_orphans(items):
 def process(src_dirs, force=False):
     data = load_manifest()
     existing = {i["id"]: i for i in data["items"]}
-    existing_by_hash = {i["src_hash"]: i for i in data["items"] if i.get("src_hash")}
+    existing_by_hash = {i["src_hash"]: i for i in data["items"]
+                        if i.get("src_hash") and i["section"] != GRAPHIC["id"]}
     section_ids = {s["id"] for s in data["sections"]}
     seen_this_run = {}
     replaced = set()
@@ -698,19 +721,65 @@ def process(src_dirs, force=False):
     return 1 if any(p.startswith("FAILED") for p in problems) else 0
 
 
+def add_to_graphic(path, title, kind, skip=None):
+    """Add one image or PDF to the Graphic Design page (or re-render it if a
+    piece with the same title is already there). The original is only read."""
+    src = Path(path).resolve()
+    ext = src.suffix.lower()
+    if ext not in IMAGE_EXTS | {".pdf"} or kind not in KINDS:
+        raise SystemExit(f"can't add {src.name}: images and PDFs only, kind one of {', '.join(KINDS)}")
+    with _LOCK:
+        data = load_manifest()
+        if not any(s["id"] == GRAPHIC["id"] for s in data["sections"]):
+            data["sections"].append(dict(GRAPHIC, show=True))
+        item_id = f"{GRAPHIC['id']}-{slugify(title)}"
+        prev = next((i for i in data["items"] if i["id"] == item_id), None)
+        out_dir = WEB_DIR / GRAPHIC["id"] / slugify(title)
+        if out_dir.exists():
+            shutil.rmtree(out_dir)
+        if skip is None:          # re-adding keeps the pages left out last time
+            skip = prev.get("skip", []) if prev else []
+        result = process_pdf(src, out_dir, set(skip)) if ext == ".pdf" else process_image(src, out_dir)
+        orders = [i.get("order", 0) for i in data["items"] if i["section"] == GRAPHIC["id"]]
+        item = {
+            "id": item_id, "section": GRAPHIC["id"], "kind": kind, "title": title,
+            "keep": True, "star": False, "src": src.name, "src_hash": file_sha1(src),
+            "order": prev["order"] if prev else max(orders, default=0) + 1,
+        }
+        if prev:
+            item.update(keep=prev.get("keep", True), star=prev.get("star", False))
+        if skip:
+            item["skip"] = sorted(skip)
+        item.update(result)
+        data["items"] = [i for i in data["items"] if i["id"] != item_id] + [item]
+        data["items"].sort(key=lambda i: sort_key(data, i))
+        save_manifest(data)
+        render_page(data)
+    return item
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = parser.add_subparsers(dest="cmd", required=True)
     p_proc = sub.add_parser("process", help="convert raw originals into web-ready files + manifest")
     p_proc.add_argument("--src", action="append", required=True, help="folder of originals (repeatable)")
     p_proc.add_argument("--force", action="store_true", help="re-render everything, even unchanged files")
-    sub.add_parser("render", help="rebuild projects.html from the manifest")
+    p_add = sub.add_parser("add", help="add one image or PDF to the Graphic Design page")
+    p_add.add_argument("file")
+    p_add.add_argument("--title", required=True)
+    p_add.add_argument("--kind", default="poster", choices=list(KINDS))
+    p_add.add_argument("--skip", type=int, nargs="+", help="PDF page numbers to leave out")
+    sub.add_parser("render", help="rebuild the design pages from the manifest")
     args = parser.parse_args()
 
     if args.cmd == "process":
         sys.exit(process(args.src, force=args.force))
+    if args.cmd == "add":
+        item = add_to_graphic(args.file, args.title, args.kind, args.skip)
+        print(f"added \"{item['title']}\" — {len(item['pages'])} page(s)")
+        return
     ok = render_page()
-    print("projects.html rebuilt" if ok else "projects.html not updated")
+    print("design pages rebuilt" if ok else "a design page was not updated")
 
 
 if __name__ == "__main__":

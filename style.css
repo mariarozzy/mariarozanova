@@ -228,6 +228,7 @@ p{ margin: 0; color: var(--ink); }
   scroll-margin-top: calc(var(--nav-height) + 6px);
 }
 .design-section:first-of-type{ margin-top: 30px; }
+.design-section.design-section--solo{ margin-top: 0; padding-top: 0; border-top: 0; }
 .design-section-head{ display:flex; align-items:baseline; justify-content:space-between; gap: 20px; flex-wrap:wrap; }
 .design-section-head h2{ font-size: clamp(1.4rem, 2.8vw, 1.9rem); line-height: 1.15; }
 .design-role{

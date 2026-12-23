@@ -43,7 +43,7 @@ CROP_POSITIONS_FILE = ROOT / "photos" / "crop-positions.json"
 # Folders served read-only as-is (URL prefix -> folder), plus the few site
 # pages needed to preview the whole site from this one server.
 STATIC_DIRS = {"/photos/": "photos", "/projects/web/": "projects/web", "/assets/": "assets"}
-SITE_PAGES = {"/index.html", "/about.html", "/projects.html", "/style.css", "/script.js", "/design.js", "/about.js"}
+SITE_PAGES = {"/index.html", "/about.html", "/projects.html", "/graphic.html", "/style.css", "/script.js", "/design.js", "/about.js"}
 PORT = 8766
 
 
